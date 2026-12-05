@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Semantic design tokens. Components use these (bg-surface, text-fg-muted, border-line ...)
+   instead of raw palette colors so light and dark themes stay consistent. */
+@theme inline {
+  --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-well: var(--well);
+}
+
+:root {
+  --canvas: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --surface-3: #e9edf2;
+  --line: #e1e6ec;
+  --line-strong: #c9d1db;
+  --fg: #111827;
+  --fg-muted: #4b5563;
+  --fg-subtle: #8791a0;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eaf1ff;
+  --accent-text: #1d4ed8;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --well: #e6eaf0;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #0c1016;
+  --surface: #11161d;
+  --surface-2: #161c24;
+  --surface-3: #1f2630;
+  --line: #222a35;
+  --line-strong: #323c49;
+  --fg: #e5e9ef;
+  --fg-muted: #a1abb8;
+  --fg-subtle: #6b7584;
+  --accent: #3b82f6;
+  --accent-hover: #5b96f8;
+  --accent-soft: #14233b;
+  --accent-text: #8ab4ff;
+  --success: #3fb950;
+  --warning: #d29922;
+  --danger: #f85149;
+  --well: #090c11;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 25%, transparent);
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* CV documents: Arabic script is cursive, so letter-spacing breaks glyph joining. */
+.cv-doc[dir="rtl"],
+.cv-doc[dir="rtl"] * {
+  letter-spacing: normal !important;
+}
+
+/* Off-screen, unscaled copy of the CV used for printing and image export. */
+.cv-print-root {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 210mm;
+  pointer-events: none;
+  background: #ffffff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    background: #ffffff !important;
+  }
+
+  body > :not(.cv-print-root) {
+    display: none !important;
+  }
+
+  .cv-print-root {
+    position: static;
+    left: auto;
+  }
+
+  /* Templates reserve a full A4 height; trimming a hair avoids a trailing blank page from rounding. */
+  .cv-print-root .cv-doc > * {
+    min-height: 296mm !important;
+  }
+}
